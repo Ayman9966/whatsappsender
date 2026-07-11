@@ -6,10 +6,8 @@ async function main() {
   const sender = new AutoSender();
   const dashboard = new Dashboard(sender);
 
-  // Start dashboard
   dashboard.start(config.port);
 
-  // Handle graceful shutdown
   process.on('SIGINT', async () => {
     console.log('\n\n[Main] Shutting down gracefully...');
     sender.stop();
@@ -24,7 +22,6 @@ async function main() {
     process.exit(0);
   });
 
-  // Start the sender
   try {
     await sender.start();
   } catch (error) {

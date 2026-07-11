@@ -1,5 +1,4 @@
 const express = require('express');
-const path = require('path');
 
 class Dashboard {
   constructor(autoSender) {
@@ -34,9 +33,6 @@ class Dashboard {
     .status-badge { display: inline-block; padding: 6px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
     .status-online { background: #25d36633; color: #25d366; }
     .status-offline { background: #ff444433; color: #ff4444; }
-    .log-box { background: #0a0a1a; border-radius: 8px; padding: 16px; font-family: monospace; font-size: 0.8rem; color: #888; max-height: 200px; overflow-y: auto; }
-    .refresh { position: fixed; top: 20px; right: 20px; background: #25d366; color: #000; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; }
-    .refresh:hover { background: #128c7e; color: #fff; }
     .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #2a2a4e; }
     .info-row:last-child { border-bottom: none; }
     .info-label { color: #888; }
@@ -46,7 +42,6 @@ class Dashboard {
 </head>
 <body>
   <div class="container">
-    <button class="refresh" onclick="location.reload()">↻ Refresh</button>
     <h1>📱 WhatsApp Auto Sender</h1>
     <p class="subtitle">Real-time dashboard for message automation</p>
 
@@ -99,10 +94,6 @@ class Dashboard {
 
     this.app.get('/api/stats', (req, res) => {
       res.json(this.sender.getStats());
-    });
-
-    this.app.get('/api/status', (req, res) => {
-      res.json(this.sender.whatsapp.getStatus());
     });
   }
 

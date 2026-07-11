@@ -13,39 +13,32 @@ class WhatsAppSender {
   async initialize() {
     return new Promise((resolve, reject) => {
       console.log('[WhatsApp] Initializing client...');
-
-      // Puppeteer args for Render (no sandbox, system chromium)
-      const puppeteerArgs = {
-        headless: true,
-        args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-accelerated-2d-canvas',
-          '--no-first-run',
-          '--no-zygote',
-          '--single-process',
-          '--disable-gpu',
-          '--disable-extensions',
-          '--disable-default-apps',
-          '--disable-sync',
-          '--disable-translate',
-          '--memory-pressure-off',
-          '--max-old-space-size=4096'
-        ]
-      };
-
-      // If PUPPETEER_EXECUTABLE_PATH is set (Docker/Render), use it
-      if (process.env.PUPPETEER_EXECUTABLE_PATH) {
-        puppeteerArgs.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
-        console.log('[WhatsApp] Using system Chromium at:', process.env.PUPPETEER_EXECUTABLE_PATH);
-      }
+      console.log('[WhatsApp] Using Chromium at:', config.puppeteerExecutablePath);
 
       this.client = new Client({
         authStrategy: new LocalAuth({
           dataPath: config.sessionPath
         }),
-        puppeteer: puppeteerArgs,
+        puppeteer: {
+          headless: true,
+          executablePath: config.puppeteerExecutablePath,
+          args: [
+            '--no-sandbox',
+            '--disable-setuid-sandbox',
+            '--disable-dev-shm-usage',
+            '--disable-accelerated-2d-canvas',
+            '--no-first-run',
+            '--no-zygote',
+            '--single-process',
+            '--disable-gpu',
+            '--disable-extensions',
+            '--disable-default-apps',
+            '--disable-sync',
+            '--disable-translate',
+            '--memory-pressure-off',
+            '--max-old-space-size=4096'
+          ]
+        },
         takeoverOnConflict: true,
         takeoverTimeoutMs: 0
       });
@@ -80,12 +73,6 @@ class WhatsAppSender {
         console.log('[WhatsApp] ⚠️ Disconnected:', reason);
         this.isReady = false;
         this.isAuthenticated = false;
-      });
-
-      this.client.on('message', async (msg) => {
-        if (msg.body === '!ping') {
-          await msg.reply('pong');
-        }
       });
 
       this.client.initialize().catch(reject);

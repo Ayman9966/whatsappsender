@@ -28,12 +28,10 @@ class AutoSender {
   processTemplate(template, data) {
     let message = template;
 
-    // Replace {name} with the name field
     if (data.name) {
       message = message.replace(/\{name\}/gi, data.name);
     }
 
-    // Replace any other {field} patterns
     Object.keys(data).forEach(key => {
       const regex = new RegExp(`\{${key}\}`, 'gi');
       message = message.replace(regex, data[key]);
@@ -59,7 +57,6 @@ class AutoSender {
       return;
     }
 
-    // Limit batch size
     const batch = pendingMessages.slice(0, config.maxBatchSize);
     this.stats.currentBatch = batch.length;
 
@@ -73,12 +70,10 @@ class AutoSender {
       console.log(`   Name: ${row.name}`);
       console.log(`   Phone: ${row.phone}`);
 
-      // Process template
       const message = this.processTemplate(row.message_template || row.message || '', row);
       console.log(`   Message: ${message.substring(0, 60)}${message.length > 60 ? '...' : ''}`);
 
       try {
-        // Send via WhatsApp
         const result = await this.whatsapp.sendMessage(row.phone, message);
 
         if (result.success) {
@@ -96,7 +91,6 @@ class AutoSender {
         this.stats.totalFailed++;
       }
 
-      // Delay between messages (except last one)
       if (i < batch.length - 1) {
         const delay = this.getRandomDelay();
         console.log(`   ⏳ Waiting ${delay}ms before next message...`);
@@ -127,10 +121,8 @@ class AutoSender {
     console.log(`║  Max Batch: ${config.maxBatchSize}`);
     console.log('╚══════════════════════════════════════════════════════════════╝\n');
 
-    // Initialize WhatsApp
     await this.whatsapp.initialize();
 
-    // Start the loop
     console.log('[Sender] Starting main loop...\n');
 
     while (this.isRunning) {
