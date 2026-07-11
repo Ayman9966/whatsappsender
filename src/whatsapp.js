@@ -1,10 +1,6 @@
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
-const puppeteer = require('puppeteer-extra');
-const StealthPlugin = require('puppeteer-extra-plugin-stealth');
 const config = require('./config');
-
-puppeteer.use(StealthPlugin());
 
 class WhatsAppSender {
   constructor() {
@@ -18,30 +14,38 @@ class WhatsAppSender {
     return new Promise((resolve, reject) => {
       console.log('[WhatsApp] Initializing client...');
 
+      // Puppeteer args for Render (no sandbox, system chromium)
+      const puppeteerArgs = {
+        headless: true,
+        args: [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-accelerated-2d-canvas',
+          '--no-first-run',
+          '--no-zygote',
+          '--single-process',
+          '--disable-gpu',
+          '--disable-extensions',
+          '--disable-default-apps',
+          '--disable-sync',
+          '--disable-translate',
+          '--memory-pressure-off',
+          '--max-old-space-size=4096'
+        ]
+      };
+
+      // If PUPPETEER_EXECUTABLE_PATH is set (Docker/Render), use it
+      if (process.env.PUPPETEER_EXECUTABLE_PATH) {
+        puppeteerArgs.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
+        console.log('[WhatsApp] Using system Chromium at:', process.env.PUPPETEER_EXECUTABLE_PATH);
+      }
+
       this.client = new Client({
         authStrategy: new LocalAuth({
           dataPath: config.sessionPath
         }),
-        puppeteer: {
-          headless: true,
-          args: [
-            '--no-sandbox',
-            '--disable-setuid-sandbox',
-            '--disable-dev-shm-usage',
-            '--disable-accelerated-2d-canvas',
-            '--no-first-run',
-            '--no-zygote',
-            '--single-process',
-            '--disable-gpu',
-            '--disable-extensions',
-            '--disable-default-apps',
-            '--disable-sync',
-            '--disable-translate',
-            '--memory-pressure-off',
-            '--max-old-space-size=4096'
-          ],
-          executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined
-        },
+        puppeteer: puppeteerArgs,
         takeoverOnConflict: true,
         takeoverTimeoutMs: 0
       });
@@ -79,7 +83,6 @@ class WhatsAppSender {
       });
 
       this.client.on('message', async (msg) => {
-        // Optional: handle incoming messages
         if (msg.body === '!ping') {
           await msg.reply('pong');
         }
@@ -87,7 +90,6 @@ class WhatsAppSender {
 
       this.client.initialize().catch(reject);
 
-      // Timeout after 5 minutes if not ready
       setTimeout(() => {
         if (!this.isReady) {
           reject(new Error('WhatsApp initialization timed out. Please scan QR code.'));
@@ -97,20 +99,16 @@ class WhatsAppSender {
   }
 
   formatPhoneNumber(phone) {
-    // Remove any non-digit characters
     let cleaned = phone.toString().replace(/\D/g, '');
 
-    // Remove leading zero if present and add country code
     if (cleaned.startsWith('0')) {
       cleaned = config.countryCode + cleaned.substring(1);
     }
 
-    // Add country code if not present
     if (!cleaned.startsWith(config.countryCode)) {
       cleaned = config.countryCode + cleaned;
     }
 
-    // WhatsApp needs the number in format: countrycodephonenumber@c.us
     return `${cleaned}@c.us`;
   }
 
@@ -122,14 +120,12 @@ class WhatsAppSender {
     const chatId = this.formatPhoneNumber(phone);
 
     try {
-      // Check if number is registered on WhatsApp
       const isRegistered = await this.client.isRegisteredUser(chatId);
 
       if (!isRegistered) {
         return { success: false, error: 'Phone number not registered on WhatsApp' };
       }
 
-      // Send message
       const response = await this.client.sendMessage(chatId, message);
 
       return { 
