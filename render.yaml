@@ -1,15 +1,15 @@
 services:
   - type: web
     name: whatsapp-auto-sender
-    runtime: node
+    runtime: docker
     plan: standard
-    buildCommand: npm install
-    startCommand: npm start
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PUPPETEER_ARGS
-        value: --no-sandbox --disable-setuid-sandbox
+      - key: PUPPETEER_EXECUTABLE_PATH
+        value: /usr/bin/chromium
+      - key: PUPPETEER_SKIP_CHROMIUM_DOWNLOAD
+        value: "true"
     disk:
       name: session-data
       mountPath: /app/session
