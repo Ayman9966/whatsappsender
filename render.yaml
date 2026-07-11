@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: whatsapp-auto-sender
+    runtime: node
+    plan: standard
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PUPPETEER_ARGS
+        value: --no-sandbox --disable-setuid-sandbox
+    disk:
+      name: session-data
+      mountPath: /app/session
+      sizeGB: 1
