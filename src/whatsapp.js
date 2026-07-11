@@ -45,11 +45,27 @@ class WhatsAppSender {
 
       this.client.on('qr', (qr) => {
         this.qrCode = qr;
-        console.log('\n╔══════════════════════════════════════════════════════════════╗');
-        console.log('║  SCAN THIS QR CODE WITH YOUR WHATSAPP                        ║');
-        console.log('║  Open WhatsApp → Settings → Linked Devices → Link Device   ║');
-        console.log('╚══════════════════════════════════════════════════════════════╝\n');
+
+        // Print QR in multiple formats for Render logs
+        console.log('\n');
+        console.log('╔══════════════════════════════════════════════════════════════╗');
+        console.log('║                    📱 SCAN QR CODE NOW                       ║');
+        console.log('║                                                              ║');
+        console.log('║  1. Open WhatsApp on your phone                              ║');
+        console.log('║  2. Go to: Settings → Linked Devices → Link a Device         ║');
+        console.log('║  3. Scan the QR code below                                   ║');
+        console.log('╚══════════════════════════════════════════════════════════════╝');
+        console.log('\n');
+
+        // Print QR as text in terminal
         qrcode.generate(qr, { small: true });
+
+        console.log('\n');
+        console.log('═══════════════════════════════════════════════════════════════');
+        console.log('QR CODE STRING (copy this if terminal QR doesnt work):');
+        console.log(qr);
+        console.log('═══════════════════════════════════════════════════════════════');
+        console.log('\n');
       });
 
       this.client.on('authenticated', () => {
@@ -75,11 +91,16 @@ class WhatsAppSender {
         this.isAuthenticated = false;
       });
 
-      this.client.initialize().catch(reject);
+      this.client.initialize().catch((err) => {
+        console.error('[WhatsApp] Initialization error:', err.message);
+        reject(err);
+      });
 
+      // Timeout after 5 minutes
       setTimeout(() => {
         if (!this.isReady) {
-          reject(new Error('WhatsApp initialization timed out. Please scan QR code.'));
+          console.error('[WhatsApp] ⏰ Timeout: QR code was not scanned within 5 minutes');
+          reject(new Error('WhatsApp initialization timed out. Please scan QR code within 5 minutes.'));
         }
       }, 300000);
     });

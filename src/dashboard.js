@@ -11,6 +11,7 @@ class Dashboard {
     this.app.get('/', (req, res) => {
       const stats = this.sender.getStats();
       const status = this.sender.whatsapp.getStatus();
+      const qrCode = this.sender.whatsapp.qrCode;
 
       res.send(`
 <!DOCTYPE html>
@@ -37,6 +38,10 @@ class Dashboard {
     .info-row:last-child { border-bottom: none; }
     .info-label { color: #888; }
     .info-value { color: #fff; font-weight: 500; }
+    .qr-box { background: #fff; padding: 20px; border-radius: 12px; text-align: center; margin-top: 16px; }
+    .qr-box h3 { color: #000; margin-bottom: 10px; }
+    .qr-string { background: #f0f0f0; padding: 10px; border-radius: 8px; font-family: monospace; font-size: 0.7rem; color: #333; word-break: break-all; max-height: 100px; overflow-y: auto; }
+    .instructions { color: #25d366; margin-top: 10px; font-size: 0.9rem; }
   </style>
   <meta http-equiv="refresh" content="10">
 </head>
@@ -44,6 +49,17 @@ class Dashboard {
   <div class="container">
     <h1>📱 WhatsApp Auto Sender</h1>
     <p class="subtitle">Real-time dashboard for message automation</p>
+
+    ${qrCode ? `
+    <div class="card" style="border: 2px solid #25d366;">
+      <h2>⚠️ SCAN QR CODE NOW</h2>
+      <div class="qr-box">
+        <h3>QR Code String (copy to any QR scanner):</h3>
+        <div class="qr-string">${qrCode}</div>
+        <p class="instructions">Open WhatsApp → Settings → Linked Devices → Link a Device</p>
+      </div>
+    </div>
+    ` : ''}
 
     <div class="card">
       <h2>Connection Status</h2>

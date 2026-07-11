@@ -26,7 +26,9 @@ async function main() {
     await sender.start();
   } catch (error) {
     console.error('[Main] Fatal error:', error.message);
-    process.exit(1);
+    // Keep alive for retry
+    console.log('[Main] Keeping dashboard alive for retry...');
+    setInterval(() => {}, 1000);
   }
 }
 
